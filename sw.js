@@ -1,0 +1,5 @@
+/* 저장된 화면을 먼저 열고 새 판은 뒤에서 받는다. 글꼴은 한 번 받으면 휴대폰에 둔다 */
+const V="1판 c3d662",C="bbustock-"+V,F=["./","manifest.webmanifest","icon-192.png","icon-512.png"];
+self.addEventListener("install",e=>e.waitUntil(caches.open(C).then(c=>Promise.all(F.map(f=>fetch(new Request(f+"?b="+V,{cache:"no-store"})).then(r=>{if(!r.ok)throw 0;return c.put(f,r)})))).then(()=>self.skipWaiting())));
+self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith("bbustock-")&&x!==C&&x!=="bbustock-font").map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
+self.addEventListener("fetch",e=>{const u=new URL(e.request.url);if(e.request.method!=="GET")return;if(u.hostname==="unpkg.com"){e.respondWith(caches.open("bbustock-font").then(c=>c.match(e.request.url).then(m=>m||fetch(e.request).then(r=>{if(r.ok)c.put(e.request.url,r.clone());return r}))));return}if(u.origin!==location.origin)return;e.respondWith(caches.open(C).then(c=>c.match(e.request.mode==="navigate"?"./":e.request,{ignoreSearch:true})).then(m=>m||fetch(e.request)))});
